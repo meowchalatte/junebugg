@@ -10,8 +10,9 @@ const ROOMS = [
     name: "Living room",
     description: "A quiet place to begin.",
     model: "/models/living-room.glb",
-    // Optional: customize the camera target for this model.
-    target: [0, 1, 0],
+    scale: 30,
+    target: [0.293, 0.049, 0.012],
+    cameraOffset: [0, 1.5, 14],
     plan: { x: 0, y: 0, w: 1, h: 1, icon: "sofa" }
   },
   {
@@ -19,7 +20,9 @@ const ROOMS = [
     name: "Bedroom",
     description: "A softer place to land.",
     model: "/models/bedroom.glb",
-    target: [0, 1, 0],
+    scale: 1,
+    target: [-0.35, 1.5, -2.15],
+    cameraOffset: [0, 1.5, 22],
     plan: { x: 1, y: 0, w: 1, h: 1, icon: "bed" }
   },
   {
@@ -27,7 +30,9 @@ const ROOMS = [
     name: "Cafe",
     description: "For making recipes and playing with furbabies.",
     model: "/models/cafe.glb",
-    target: [0, 1, 0],
+    scale: 1,
+    target: [-1.98, 1.5, -2.47],
+    cameraOffset: [0, 1.5, 8],
     plan: { x: 0, y: 1, w: 1, h: 1, icon: "cup" }
   },
   {
@@ -35,7 +40,9 @@ const ROOMS = [
     name: "Studio",
     description: "A corner for making things.",
     model: "/models/studio.glb",
+    scale: 1,
     target: [0, 1, 0],
+    cameraOffset: [0, 2.5, 7],
     plan: { x: 1, y: 1, w: 1, h: 1, icon: "spark" }
   }
 ];
@@ -170,42 +177,40 @@ function hideLoading() {
 function fitCamera(bounds, targetPoint) {
   const size = bounds.getSize(new THREE.Vector3());
   const center = bounds.getCenter(new THREE.Vector3());
-  const maxDim = Math.max(size.x, size.y, size.z, 1);
-  const target = targetPoint
-    ? new THREE.Vector3(...targetPoint)
-    : new THREE.Vector3(center.x, center.y + size.y * 0.08, center.z);
+  const room = ROOMS[currentRoomIndex];
 
+  const target = new THREE.Vector3(...targetPoint);
   controls.target.copy(target);
-  if (cameraMode === "overview") {
-    camera.position.set(
-      center.x + maxDim * 1.15,
-      center.y + maxDim * 0.95,
-      center.z + maxDim * 1.35
-    );
-  } else {
-    // Interior-friendly starting angle. Adjust per room if needed.
-    camera.position.set(
-      center.x + maxDim * 0.38,
-      center.y + Math.max(size.y * 0.62, 1.25),
-      center.z + maxDim * 0.72
-    );
-  }
-  camera.near = Math.max(maxDim / 1000, 0.01);
+
+  const offset = room.cameraOffset;
+
+  camera.position.set(
+    target.x + offset[0],
+    target.y + offset[1],
+    target.z + offset[2]
+  );
+
+  const maxDim = Math.max(size.x, size.y, size.z, 1);
+
+  camera.fov = 50;
+  camera.near = 0.01;
   camera.far = maxDim * 20;
   camera.updateProjectionMatrix();
-  controls.minDistance = Math.max(maxDim * 0.5, 1);
-  controls.maxDistance = maxDim * 2.5;
-  
-  // Lock the camera to a small viewing range
-  const offset = camera.position.clone().sub(controls.target);
-  const spherical = new THREE.Spherical().setFromVector3(offset);
-  
-  controls.minAzimuthAngle = spherical.theta - 0.35;
-  controls.maxAzimuthAngle = spherical.theta + 0.35;
-  
-  controls.minPolarAngle = Math.max(0.2, spherical.phi - 0.2);
-  controls.maxPolarAngle = Math.min(Math.PI - 0.2, spherical.phi + 0.2);
-  
+
+  controls.minDistance = Math.max(maxDim * 0.3, 1);
+  controls.maxDistance = Math.max(maxDim * 1.5, 3);
+
+  // Restrict camera rotation
+  const spherical = new THREE.Spherical().setFromVector3(
+    camera.position.clone().sub(target)
+  );
+
+  controls.minAzimuthAngle = spherical.theta - 0.25;
+  controls.maxAzimuthAngle = spherical.theta + 0.25;
+
+  controls.minPolarAngle = Math.max(0.2, spherical.phi - 0.15);
+  controls.maxPolarAngle = Math.min(Math.PI - 0.2, spherical.phi + 0.15);
+
   controls.update();
 }
 
@@ -233,6 +238,9 @@ async function loadRoom(index) {
         disposeObject(currentModel);
       }
       currentModel = gltf.scene;
+      if (room.scale && room.scale !== 1) {
+        currentModel.scale.setScalar(room.scale);
+      }
       scene.add(currentModel);
       currentBounds = new THREE.Box3().setFromObject(currentModel);
       fitCamera(currentBounds, room.target);
