@@ -23,12 +23,12 @@ const ROOMS = [
     plan: { x: 1, y: 0, w: 1, h: 1, icon: "bed" }
   },
   {
-    id: "library",
-    name: "Library",
-    description: "For thoughts that need a little room.",
-    model: "/models/library.glb",
+    id: "cafe",
+    name: "Cafe",
+    description: "For making recipes and playing with furbabies.",
+    model: "/models/cafe.glb",
     target: [0, 1, 0],
-    plan: { x: 0, y: 1, w: 1, h: 1, icon: "book" }
+    plan: { x: 0, y: 1, w: 1, h: 1, icon: "cup" }
   },
   {
     id: "studio",
