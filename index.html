@@ -1,55 +1,94 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#eee9e1" />
-    <title>A Place of My Own</title>
+    <title>Nari's Place</title>
+    <meta name="description" content="A little look into Narina's world." />
   </head>
+
   <body>
     <main class="app-shell">
-      <section id="landingScreen" class="landing-screen" aria-label="Floor plan">
-      <div class="landing-topline">
-        <span>A PLACE OF MY OWN</span>
-        <span id="planCount">04 SPACES</span>
-      </div>
+
+      <!-- LANDING PAGE -->
+      <section id="landingScreen" class="landing-screen" aria-label="Nari's home">
+
+        <div class="landing-topline">
+          <span>NARINA JUNE SOLIS</span>
+          <span id="planCount">04 SPACES</span>
+        </div>
+
         <div class="plan-wrap">
+
           <div class="plan-heading">
-            <p class="eyebrow">SELECT A SPACE</p>
-            <h1>Where would<br /><em>you like to go?</em></h1>
-            <p class="plan-instruction">Choose a room to enter.</p>
+            <p class="eyebrow">WELCOME TO MY PLACE</p>
+
+            <h1>
+              A little piece<br />
+              of <em>my world.</em>
+            </h1>
+
+            <p class="plan-instruction">
+              Come on in. There's a little something in every room.
+            </p>
           </div>
+
           <div class="floor-plan-shell">
             <div class="floor-plan" id="floorPlan" aria-label="Choose a room"></div>
+
             <div class="plan-compass">N <span>↑</span></div>
           </div>
+
         </div>
-        <div class="landing-footer"><span>TAKE YOUR TIME LOOKING AROUND.</span><span>EST. 2026</span></div>
+
+        <div class="landing-footer">
+          <span>MAKE YOURSELF AT HOME.</span>
+          <span>EST. 2026</span>
+        </div>
+
       </section>
 
+      <!-- 3D ROOM VIEWER -->
       <section id="roomScreen" class="room-screen hidden" aria-label="3D room viewer">
+
         <div id="viewer" class="viewer">
+
           <div class="viewer-loading" id="viewerLoading">
             <span class="loader"></span>
-            <span id="loadingText">Opening your space…</span>
+            <span id="loadingText">Opening Nari's space…</span>
           </div>
+
           <div class="room-topbar">
-            <button class="text-control" id="homeButton" type="button">← FLOOR PLAN</button>
+            <button class="text-control" id="homeButton" type="button">
+              ← HOUSE
+            </button>
+
             <span class="room-index" id="roomNumber">01 / 04</span>
           </div>
-          <div class="viewer-hint">DRAG TO LOOK AROUND <span>·</span> SCROLL TO ZOOM</div>
+
+          <div class="viewer-hint">
+            DRAG TO LOOK AROUND <span>·</span> SCROLL TO ZOOM
+          </div>
+
           <div class="viewer-title">
             <h2 id="roomTitle">Living room</h2>
             <p id="roomDescription">A quiet place to begin.</p>
           </div>
+
           <div class="camera-controls" aria-label="Camera view">
             <button class="camera-button active" data-camera="inside">Explore</button>
             <button class="camera-button" data-camera="overview">Overview</button>
           </div>
+
           <div class="room-switcher" id="roomSwitcher" aria-label="Switch rooms"></div>
+
         </div>
       </section>
+
     </main>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
