@@ -1,10 +1,12 @@
-
 import "./style.css";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-// Add or rename rooms here. Put each .glb file in public/models/.
+// ==========================================
+// ROOMS
+// ==========================================
+
 const ROOMS = [
   {
     id: "living",
@@ -50,58 +52,122 @@ const ROOMS = [
   }
 ];
 
+// ==========================================
+// DISCOVERY CONTENT
+// x and y determine label positions (%).
+// ==========================================
+
 const DISCOVERIES = {
-  living: {
-    photo_frame: {
+  living: [
+    {
+      id: "people",
+      label: "The people in my life",
       category: "MEMORIES",
       title: "The people I keep close",
       description:
-        "A collection of moments with people who have made life a little more memorable."
+        "A little collection of people, moments, and memories that have become part of my story.",
+      x: 30,
+      y: 42
     },
-
-    coffee_table_book: {
+    {
+      id: "interests",
+      label: "Little things I love",
       category: "A LITTLE ABOUT ME",
-      title: "Things I enjoy",
+      title: "Things that make me, me",
       description:
-        "I like discovering new places, meeting people, and finding something interesting in the ordinary."
+        "The places I like, the things I enjoy, and the little interests that keep life interesting.",
+      x: 70,
+      y: 60
     }
-  },
+  ],
 
-  bedroom: {
-    journal: {
-      category: "PERSONAL NOTES",
+  bedroom: [
+    {
+      id: "thoughts",
+      label: "Personal notes",
+      category: "MY OWN CORNER",
       title: "A few thoughts",
       description:
-        "Some things are easier to understand when you write them down. This is where I leave my thoughts, plans, and little reminders."
-    }
-  },
-
-  cafe: {
-    laptop: {
-      category: "WORK",
-      title: "Whiskers' Cafe",
+        "A space for my thoughts, plans, little reminders, and everything I'm still figuring out.",
+      x: 50,
+      y: 40
+    },
+    {
+      id: "aspirations",
+      label: "Someday, somewhere",
+      category: "ASPIRATIONS",
+      title: "Things I'm working towards",
       description:
-        "A little business of my own. Built around good coffee, lovely cats, and the people who make the place special."
+        "Financial freedom, recognition, new places, and a life that feels entirely my own.",
+      x: 75,
+      y: 70
     }
-  }
+  ],
+
+  cafe: [
+    {
+      id: "whiskers",
+      label: "Whiskers' Cafe",
+      category: "MY BUSINESS",
+      title: "A little whisk of happiness",
+      description:
+        "Whiskers' Cafe is my own little venture. A place built around good drinks, lovely cats, and a community of its own.",
+      x: 50,
+      y: 45
+    }
+  ]
 };
 
-// HTML elements
+// ==========================================
+// HTML ELEMENTS
+// ==========================================
+
 const viewer = document.querySelector("#viewer");
 const landingScreen = document.querySelector("#landingScreen");
 const roomScreen = document.querySelector("#roomScreen");
+
 const roomSwitcher = document.querySelector("#roomSwitcher");
 const loading = document.querySelector("#viewerLoading");
 const loadingText = document.querySelector("#loadingText");
+
 const floorPlan = document.querySelector("#floorPlan");
 const roomTitle = document.querySelector("#roomTitle");
 const roomDescription = document.querySelector("#roomDescription");
 const roomNumber = document.querySelector("#roomNumber");
 const planCount = document.querySelector("#planCount");
 
-planCount.textContent = `${String(ROOMS.length).padStart(2, "0")} SPACES`;
+const homeButton = document.querySelector("#homeButton");
 
-// Three.js scene
+// Discovery elements
+const discoveryHotspots = document.querySelector("#discoveryHotspots");
+const discoveryPanel = document.querySelector("#discoveryPanel");
+const discoveryCategory = document.querySelector("#discoveryCategory");
+const discoveryTitle = document.querySelector("#discoveryTitle");
+const discoveryDescription = document.querySelector("#discoveryDescription");
+const discoveryImage = document.querySelector("#discoveryImage");
+const closeDiscovery = document.querySelector("#closeDiscovery");
+
+if (
+  !discoveryHotspots ||
+  !discoveryPanel ||
+  !discoveryCategory ||
+  !discoveryTitle ||
+  !discoveryDescription ||
+  !discoveryImage ||
+  !closeDiscovery
+) {
+  console.warn(
+    "Discovery elements are missing. Check your index.html."
+  );
+}
+
+planCount.textContent =
+  `${String(ROOMS.length).padStart(2, "0")} SPACES`;
+
+// ==========================================
+// THREE.JS SCENE
+// ==========================================
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#d9d0c4");
 
@@ -120,14 +186,20 @@ renderer.toneMappingExposure = 1.15;
 
 viewer.prepend(renderer.domElement);
 
-// Lighting
+// ==========================================
+// LIGHTING
+// ==========================================
+
 scene.add(new THREE.HemisphereLight(0xfff4e6, 0x8c8278, 2.1));
 
 const sunlight = new THREE.DirectionalLight(0xffe6c7, 2.2);
 sunlight.position.set(5, 8, 4);
 scene.add(sunlight);
 
-// Camera controls
+// ==========================================
+// CAMERA CONTROLS
+// ==========================================
+
 const controls = new OrbitControls(camera, renderer.domElement);
 
 controls.enableDamping = true;
@@ -144,7 +216,10 @@ let currentModel = null;
 let currentRoomIndex = 0;
 let loadToken = 0;
 
-// Floor plan
+// ==========================================
+// FLOOR PLAN
+// ==========================================
+
 function makeFloorPlan() {
   floorPlan.innerHTML = "";
 
@@ -154,6 +229,7 @@ function makeFloorPlan() {
     button.className = "plan-room";
     button.type = "button";
     button.dataset.room = room.id;
+
     button.style.gridColumn = String(room.plan.x + 1);
     button.style.gridRow = String(room.plan.y + 1);
 
@@ -164,11 +240,15 @@ function makeFloorPlan() {
     `;
 
     button.addEventListener("click", () => enterRoom(index));
+
     floorPlan.append(button);
   });
 }
 
-// Room navigation
+// ==========================================
+// ROOM NAVIGATION
+// ==========================================
+
 function makeRoomSwitcher() {
   roomSwitcher.innerHTML = "";
 
@@ -177,7 +257,11 @@ function makeRoomSwitcher() {
 
     button.type = "button";
     button.textContent = room.name;
-    button.addEventListener("click", () => loadRoom(index));
+
+    button.addEventListener("click", () => {
+      hideDiscovery();
+      loadRoom(index);
+    });
 
     roomSwitcher.append(button);
   });
@@ -193,6 +277,8 @@ function enterRoom(index) {
   landingScreen.classList.add("hidden");
   roomScreen.classList.remove("hidden");
 
+  hideDiscovery();
+
   requestAnimationFrame(() => {
     resize();
     loadRoom(index);
@@ -201,6 +287,9 @@ function enterRoom(index) {
 
 function returnToPlan() {
   ++loadToken;
+
+  hideDiscovery();
+  discoveryHotspots.innerHTML = "";
 
   if (currentModel) {
     scene.remove(currentModel);
@@ -212,7 +301,10 @@ function returnToPlan() {
   landingScreen.classList.remove("hidden");
 }
 
-// Room symbols
+// ==========================================
+// ROOM SYMBOLS
+// ==========================================
+
 function symbolFor(kind) {
   return ({
     sofa: "⌂",
@@ -232,7 +324,10 @@ function setActiveRoom(index) {
   });
 }
 
-// Loading screen
+// ==========================================
+// LOADING SCREEN
+// ==========================================
+
 function showLoading(message) {
   loadingText.textContent = message;
   loading.classList.remove("hidden");
@@ -242,7 +337,10 @@ function hideLoading() {
   loading.classList.add("hidden");
 }
 
-// Apply individual room camera settings
+// ==========================================
+// CAMERA SETTINGS
+// ==========================================
+
 function applyRoom(room) {
   const rad = THREE.MathUtils.degToRad;
 
@@ -272,7 +370,10 @@ function applyRoom(room) {
   controls.update();
 }
 
-// Remove old model resources
+// ==========================================
+// DISPOSE OLD MODELS
+// ==========================================
+
 function disposeObject(object) {
   object.traverse((child) => {
     if (child.geometry) {
@@ -297,7 +398,10 @@ function disposeObject(object) {
   });
 }
 
-// Load selected room
+// ==========================================
+// LOAD SELECTED ROOM
+// ==========================================
+
 function loadRoom(index) {
   const room = ROOMS[index];
 
@@ -306,6 +410,9 @@ function loadRoom(index) {
   const token = ++loadToken;
 
   currentRoomIndex = index;
+
+  hideDiscovery();
+  renderDiscoveryHotspots(room.id);
 
   setActiveRoom(index);
   setSwitcherActive(index);
@@ -327,14 +434,12 @@ function loadRoom(index) {
         return;
       }
 
-      // Remove previous room
       if (currentModel) {
         scene.remove(currentModel);
         disposeObject(currentModel);
         currentModel = null;
       }
 
-      // Add new room
       currentModel = gltf.scene;
       scene.add(currentModel);
 
@@ -358,7 +463,75 @@ function loadRoom(index) {
   );
 }
 
-// Camera buttons
+// ==========================================
+// DISCOVERY PANEL
+// ==========================================
+
+function openDiscovery(item) {
+  discoveryCategory.textContent =
+    item.category || "A LITTLE DISCOVERY";
+
+  discoveryTitle.textContent =
+    item.title || "Untitled";
+
+  discoveryDescription.textContent =
+    item.description || "";
+
+  if (item.image) {
+    discoveryImage.src = item.image;
+    discoveryImage.alt = item.title || "Discovery image";
+    discoveryImage.classList.remove("hidden");
+  } else {
+    discoveryImage.removeAttribute("src");
+    discoveryImage.classList.add("hidden");
+  }
+
+  discoveryPanel.classList.remove("hidden");
+}
+
+function hideDiscovery() {
+  discoveryPanel.classList.add("hidden");
+}
+
+closeDiscovery.addEventListener("click", hideDiscovery);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    hideDiscovery();
+  }
+});
+
+// ==========================================
+// DISCOVERY LABELS
+// ==========================================
+
+function renderDiscoveryHotspots(roomId) {
+  discoveryHotspots.innerHTML = "";
+
+  const discoveries = DISCOVERIES[roomId] || [];
+
+  discoveries.forEach((item) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "discovery-hotspot";
+    button.textContent = item.label;
+
+    button.style.left = `${item.x}%`;
+    button.style.top = `${item.y}%`;
+
+    button.addEventListener("click", () => {
+      openDiscovery(item);
+    });
+
+    discoveryHotspots.append(button);
+  });
+}
+
+// ==========================================
+// CAMERA BUTTONS
+// ==========================================
+
 document.querySelectorAll(".camera-button").forEach((button) => {
   button.addEventListener("click", () => {
     document.querySelectorAll(".camera-button").forEach((item) => {
@@ -371,10 +544,16 @@ document.querySelectorAll(".camera-button").forEach((button) => {
   });
 });
 
-// Home button
-document.querySelector("#homeButton").addEventListener("click", returnToPlan);
+// ==========================================
+// HOME BUTTON
+// ==========================================
 
-// Resize viewer
+homeButton.addEventListener("click", returnToPlan);
+
+// ==========================================
+// RESIZE VIEWER
+// ==========================================
+
 function resize() {
   const width = viewer.clientWidth;
   const height = viewer.clientHeight;
@@ -392,7 +571,10 @@ resizeObserver.observe(viewer);
 
 resize();
 
-// Animation loop
+// ==========================================
+// ANIMATION
+// ==========================================
+
 function animate() {
   requestAnimationFrame(animate);
 
@@ -402,6 +584,9 @@ function animate() {
 
 animate();
 
-// Initialize interface
+// ==========================================
+// INITIALIZE
+// ==========================================
+
 makeFloorPlan();
 makeRoomSwitcher();
