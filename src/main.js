@@ -10,9 +10,13 @@ const ROOMS = [
     name: "Living room",
     description: "A quiet place to begin.",
     model: "/models/living-room.glb",
-    scale: 30,
-    target: [0.293, 0.049, 0.012],
-    cameraOffset: [0, 1.5, 14],
+    position: [-6.8, 5.2, -6.2],
+    target: [0.3, 0.7, 0.3],
+    fov: 40,
+    minDistance: 7,
+    maxDistance: 14,
+    azimuth: [-165, -100],
+    polar: [45, 75],
     plan: { x: 0, y: 0, w: 1, h: 1, icon: "sofa" }
   },
   {
@@ -20,9 +24,13 @@ const ROOMS = [
     name: "Bedroom",
     description: "A softer place to land.",
     model: "/models/bedroom.glb",
-    scale: 1,
-    target: [-0.35, 1.5, -2.15],
-    cameraOffset: [0, 1.5, 22],
+    position: [3.8, 1.7, -2.55],
+    target: [1.0, 0.7, -2.55],
+    fov: 60,
+    minDistance: 2,
+    maxDistance: 3.2,
+    azimuth: [82, 98],
+    polar: [60, 80],
     plan: { x: 1, y: 0, w: 1, h: 1, icon: "bed" }
   },
   {
@@ -30,9 +38,13 @@ const ROOMS = [
     name: "Cafe",
     description: "For making recipes and playing with furbabies.",
     model: "/models/cafe.glb",
-    scale: 1,
-    target: [-1.98, 1.5, -2.47],
-    cameraOffset: [0, 1.5, 8],
+    position: [0.2, 1.8, 1.95],
+    target: [-0.1, 1.0, -0.9],
+    fov: 65,
+    minDistance: 1.8,
+    maxDistance: 3,
+    azimuth: [-14, 24],
+    polar: [65, 82],
     plan: { x: 0, y: 1, w: 1, h: 1, icon: "cup" }
   },
   {
@@ -40,9 +52,13 @@ const ROOMS = [
     name: "Studio",
     description: "A corner for making things.",
     model: "/models/studio.glb",
-    scale: 1,
+    position: [0, 2.5, 7],
     target: [0, 1, 0],
-    cameraOffset: [0, 2.5, 7],
+    fov: 50,
+    minDistance: 3,
+    maxDistance: 10,
+    azimuth: [-20, 20],
+    polar: [60, 80],
     plan: { x: 1, y: 1, w: 1, h: 1, icon: "spark" }
   }
 ];
@@ -174,42 +190,31 @@ function hideLoading() {
   loading.classList.add("hidden");
 }
 
-function fitCamera(bounds, targetPoint) {
-  const size = bounds.getSize(new THREE.Vector3());
-  const center = bounds.getCenter(new THREE.Vector3());
-  const room = ROOMS[currentRoomIndex];
+function applyRoom(room) {
+  const rad = THREE.MathUtils.degToRad;
 
-  const target = new THREE.Vector3(...targetPoint);
-  controls.target.copy(target);
+  camera.fov = room.fov;
+  camera.near = 0.1;
+  camera.far = 100;
 
-  const offset = room.cameraOffset;
-
-  camera.position.set(
-    target.x + offset[0],
-    target.y + offset[1],
-    target.z + offset[2]
-  );
-
-  const maxDim = Math.max(size.x, size.y, size.z, 1);
-
-  camera.fov = 50;
-  camera.near = 0.01;
-  camera.far = maxDim * 20;
+  camera.position.set(...room.position);
   camera.updateProjectionMatrix();
 
-  controls.minDistance = Math.max(maxDim * 0.3, 1);
-  controls.maxDistance = Math.max(maxDim * 1.5, 3);
+  controls.target.set(...room.target);
 
-  // Restrict camera rotation
-  const spherical = new THREE.Spherical().setFromVector3(
-    camera.position.clone().sub(target)
-  );
+  controls.enableRotate = true;
+  controls.enablePan = false;
+  controls.enableZoom = true;
+  controls.enableDamping = true;
 
-  controls.minAzimuthAngle = spherical.theta - 0.25;
-  controls.maxAzimuthAngle = spherical.theta + 0.25;
+  controls.minDistance = room.minDistance;
+  controls.maxDistance = room.maxDistance;
 
-  controls.minPolarAngle = Math.max(0.2, spherical.phi - 0.15);
-  controls.maxPolarAngle = Math.min(Math.PI - 0.2, spherical.phi + 0.15);
+  controls.minAzimuthAngle = rad(room.azimuth[0]);
+  controls.maxAzimuthAngle = rad(room.azimuth[1]);
+
+  controls.minPolarAngle = rad(room.polar[0]);
+  controls.maxPolarAngle = rad(room.polar[1]);
 
   controls.update();
 }
@@ -226,35 +231,27 @@ async function loadRoom(index) {
   roomNumber.textContent = `${String(index + 1).padStart(2, "0")} / ${String(ROOMS.length).padStart(2, "0")}`;
   showLoading(`Opening ${room.name.toLowerCase()}…`);
 
-  loader.load(
-    room.model,
-    (gltf) => {
-      if (token !== loadToken) {
-        disposeObject(gltf.scene);
-        return;
-      }
-      if (currentModel) {
-        scene.remove(currentModel);
-        disposeObject(currentModel);
-      }
-      currentModel = gltf.scene;
-      if (room.scale && room.scale !== 1) {
-        currentModel.scale.setScalar(room.scale);
-      }
-      scene.add(currentModel);
-      currentBounds = new THREE.Box3().setFromObject(currentModel);
-      fitCamera(currentBounds, room.target);
-      hideLoading();
-    },
-    undefined,
-    (error) => {
-      if (token !== loadToken) return;
-      console.error(`Could not load ${room.model}`, error);
-      loadingText.textContent = `Add ${room.model.replace("/", "")} to the public/models folder to see this room.`;
-      loading.classList.remove("hidden");
-    }
-  );
-}
+loader.load(
+  room.model,
+  (gltf) => {
+    if (token !== loadToken) return;
+
+    currentModel = gltf.scene;
+    scene.add(currentModel);
+
+    applyRoom(room);
+
+    hideLoading();
+  },
+  undefined,
+  (error) => {
+    if (token !== loadToken) return;
+
+    console.error(`Could not load ${room.model}`, error);
+    loadingText.textContent = `Add ${room.model.replace("/", "")} to the public/models folder to see this room.`;
+    loading.classList.remove("hidden");
+  }
+);
 
 function disposeObject(object) {
   object.traverse((child) => {
@@ -277,7 +274,7 @@ document.querySelectorAll(".camera-button").forEach((button) => {
     document.querySelectorAll(".camera-button").forEach((item) => {
       item.classList.toggle("active", item === button);
     });
-    if (currentBounds) fitCamera(currentBounds, ROOMS[currentRoomIndex].target);
+    if (currentModel) applyRoom(ROOMS[currentRoomIndex]);
   });
 });
 
