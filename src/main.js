@@ -41,6 +41,9 @@ const ROOMS = [
 ];
 
 const viewer = document.querySelector("#viewer");
+const landingScreen = document.querySelector("#landingScreen");
+const roomScreen = document.querySelector("#roomScreen");
+const roomSwitcher = document.querySelector("#roomSwitcher");
 const loading = document.querySelector("#viewerLoading");
 const loadingText = document.querySelector("#loadingText");
 const floorPlan = document.querySelector("#floorPlan");
@@ -49,7 +52,6 @@ const roomDescription = document.querySelector("#roomDescription");
 const roomNumber = document.querySelector("#roomNumber");
 const planCount = document.querySelector("#planCount");
 
-document.querySelector("#year").textContent = new Date().getFullYear();
 planCount.textContent = `${String(ROOMS.length).padStart(2, "0")} SPACES`;
 
 const scene = new THREE.Scene();
@@ -95,9 +97,41 @@ function makeFloorPlan() {
     button.style.gridColumn = String(room.plan.x + 1);
     button.style.gridRow = String(room.plan.y + 1);
     button.innerHTML = `<span class="room-symbol">${symbolFor(room.plan.icon)}</span><span>${room.name}</span><small>${String(index + 1).padStart(2, "0")}</small>`;
-    button.addEventListener("click", () => loadRoom(index));
+    button.addEventListener("click", () => enterRoom(index));
     floorPlan.append(button);
   });
+}
+
+function makeRoomSwitcher() {
+  roomSwitcher.innerHTML = "";
+  ROOMS.forEach((room, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = room.name;
+    button.addEventListener("click", () => loadRoom(index));
+    roomSwitcher.append(button);
+  });
+}
+
+function setSwitcherActive(index) {
+  [...roomSwitcher.querySelectorAll("button")].forEach((button, i) => {
+    button.classList.toggle("active", i === index);
+  });
+}
+
+function enterRoom(index) {
+  landingScreen.classList.add("hidden");
+  roomScreen.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    resize();
+    loadRoom(index);
+  });
+}
+
+function returnToPlan() {
+  ++loadToken;
+  roomScreen.classList.add("hidden");
+  landingScreen.classList.remove("hidden");
 }
 
 function symbolFor(kind) {
@@ -158,6 +192,7 @@ async function loadRoom(index) {
   const token = ++loadToken;
   currentRoomIndex = index;
   setActiveRoom(index);
+  setSwitcherActive(index);
   roomTitle.textContent = room.name;
   roomDescription.textContent = room.description;
   roomNumber.textContent = `${String(index + 1).padStart(2, "0")} / ${String(ROOMS.length).padStart(2, "0")}`;
@@ -215,9 +250,7 @@ document.querySelectorAll(".camera-button").forEach((button) => {
   });
 });
 
-document.querySelector("#menuButton").addEventListener("click", () => {
-  document.querySelector(".topbar nav").classList.toggle("open");
-});
+document.querySelector("#homeButton").addEventListener("click", returnToPlan);
 
 function resize() {
   const width = viewer.clientWidth;
@@ -238,4 +271,4 @@ function animate() {
 animate();
 
 makeFloorPlan();
-loadRoom(0);
+makeRoomSwitcher();
