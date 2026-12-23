@@ -73,12 +73,18 @@ sunlight.position.set(5, 8, 4);
 scene.add(sunlight);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
-controls.enablePan = true;
-controls.minDistance = 1.5;
-controls.maxDistance = 30;
-controls.maxPolarAngle = Math.PI * 0.495;
+
+// Allow limited camera movement
+controls.enableRotate = true;
+controls.enablePan = false;
+controls.enableZoom = true;
+
+// Zoom limits
+controls.minDistance = 2;
+controls.maxDistance = 12;
 
 const loader = new GLTFLoader();
 let currentModel = null;
@@ -187,8 +193,19 @@ function fitCamera(bounds, targetPoint) {
   camera.near = Math.max(maxDim / 1000, 0.01);
   camera.far = maxDim * 20;
   camera.updateProjectionMatrix();
-  controls.minDistance = Math.max(maxDim * 0.12, 0.5);
-  controls.maxDistance = maxDim * 5;
+  controls.minDistance = Math.max(maxDim * 0.5, 1);
+  controls.maxDistance = maxDim * 2.5;
+  
+  // Lock the camera to a small viewing range
+  const offset = camera.position.clone().sub(controls.target);
+  const spherical = new THREE.Spherical().setFromVector3(offset);
+  
+  controls.minAzimuthAngle = spherical.theta - 0.35;
+  controls.maxAzimuthAngle = spherical.theta + 0.35;
+  
+  controls.minPolarAngle = Math.max(0.2, spherical.phi - 0.2);
+  controls.maxPolarAngle = Math.min(Math.PI - 0.2, spherical.phi + 0.2);
+  
   controls.update();
 }
 
