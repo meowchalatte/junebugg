@@ -47,22 +47,44 @@ const ROOMS = [
     azimuth: [-14, 24],
     polar: [65, 82],
     plan: { x: 0, y: 1, w: 1, h: 1, icon: "cup" }
-  },
-  {
-    id: "studio",
-    name: "Studio",
-    description: "A corner for making things.",
-    model: "/models/studio.glb",
-    position: [0, 2.5, 7],
-    target: [0, 1, 0],
-    fov: 50,
-    minDistance: 3,
-    maxDistance: 10,
-    azimuth: [-20, 20],
-    polar: [60, 80],
-    plan: { x: 1, y: 1, w: 1, h: 1, icon: "spark" }
   }
 ];
+
+const DISCOVERIES = {
+  living: {
+    photo_frame: {
+      category: "MEMORIES",
+      title: "The people I keep close",
+      description:
+        "A collection of moments with people who have made life a little more memorable."
+    },
+
+    coffee_table_book: {
+      category: "A LITTLE ABOUT ME",
+      title: "Things I enjoy",
+      description:
+        "I like discovering new places, meeting people, and finding something interesting in the ordinary."
+    }
+  },
+
+  bedroom: {
+    journal: {
+      category: "PERSONAL NOTES",
+      title: "A few thoughts",
+      description:
+        "Some things are easier to understand when you write them down. This is where I leave my thoughts, plans, and little reminders."
+    }
+  },
+
+  cafe: {
+    laptop: {
+      category: "WORK",
+      title: "Whiskers' Cafe",
+      description:
+        "A little business of my own. Built around good coffee, lovely cats, and the people who make the place special."
+    }
+  }
+};
 
 // HTML elements
 const viewer = document.querySelector("#viewer");
