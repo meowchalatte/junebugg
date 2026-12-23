@@ -3,70 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#eee8df" />
+    <meta name="theme-color" content="#eee9e1" />
     <title>A Place of My Own</title>
   </head>
   <body>
     <main class="app-shell">
-      <header class="topbar">
-        <a class="wordmark" href="#" aria-label="Home">a place of my own<span>.</span></a>
-        <nav aria-label="Main navigation">
-          <a href="#explore">EXPLORE</a>
-          <a href="#about">ABOUT</a>
-          <a href="mailto:hello@example.com">CONTACT</a>
-        </nav>
-        <button class="menu-button" id="menuButton" aria-label="Toggle menu">☰</button>
-      </header>
-
-      <section class="intro" id="about">
-        <div>
-          <p class="eyebrow">A SMALL CORNER OF THE INTERNET</p>
-          <h1>Somewhere to<br /><em>feel at home.</em></h1>
-        </div>
-        <p class="intro-copy">A collection of spaces, little details, and things that make a place feel like yours. Take a look around.</p>
-      </section>
-
-      <section class="experience" id="explore" aria-label="Interactive 3D room explorer">
-        <div class="viewer-wrap">
-          <div id="viewer" class="viewer">
-            <div class="viewer-loading" id="viewerLoading">
-              <span class="loader"></span>
-              <span id="loadingText">Preparing your space…</span>
-            </div>
-            <div class="viewer-hint">DRAG TO LOOK AROUND <span>·</span> SCROLL TO ZOOM</div>
-            <div class="viewer-title">
-              <span class="eyebrow" id="roomNumber">01 / 04</span>
-              <h2 id="roomTitle">Living room</h2>
-              <p id="roomDescription">A quiet place to begin.</p>
-            </div>
-            <div class="camera-controls" aria-label="Camera view">
-              <button class="camera-button active" data-camera="inside">Explore</button>
-              <button class="camera-button" data-camera="overview">Overview</button>
-            </div>
+      <section id="landingScreen" class="landing-screen" aria-label="Floor plan">
+        <div class="landing-topline"><span>A PLACE OF MY OWN</span><span>PRIVATE WORLDS · 01—04</span></div>
+        <div class="plan-wrap">
+          <div class="plan-heading">
+            <p class="eyebrow">SELECT A SPACE</p>
+            <h1>Where would<br /><em>you like to go?</em></h1>
+            <p class="plan-instruction">Choose a room to enter.</p>
+          </div>
+          <div class="floor-plan-shell">
+            <div class="floor-plan" id="floorPlan" aria-label="Choose a room"></div>
+            <div class="plan-compass">N <span>↑</span></div>
           </div>
         </div>
-
-        <aside class="floor-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">FIND YOUR WAY</p>
-              <h2>The floor plan</h2>
-            </div>
-            <span class="plan-count" id="planCount">04 SPACES</span>
-          </div>
-          <p class="panel-note">Choose a room to step into.</p>
-          <div class="floor-plan" id="floorPlan" aria-label="Choose a room">
-            <!-- Room buttons are generated from the room list in src/main.js. -->
-          </div>
-          <div class="plan-legend"><span class="legend-dot"></span> YOU ARE HERE</div>
-          <div class="panel-footnote">More rooms will find their way here.</div>
-        </aside>
+        <div class="landing-footer"><span>TAKE YOUR TIME LOOKING AROUND.</span><span>EST. 2026</span></div>
       </section>
 
-      <footer class="footer">
-        <span>MADE SLOWLY, WITH CARE.</span>
-        <span>© <span id="year"></span> A PLACE OF MY OWN</span>
-      </footer>
+      <section id="roomScreen" class="room-screen hidden" aria-label="3D room viewer">
+        <div id="viewer" class="viewer">
+          <div class="viewer-loading" id="viewerLoading">
+            <span class="loader"></span>
+            <span id="loadingText">Opening your space…</span>
+          </div>
+          <div class="room-topbar">
+            <button class="text-control" id="homeButton" type="button">← FLOOR PLAN</button>
+            <span class="room-index" id="roomNumber">01 / 04</span>
+          </div>
+          <div class="viewer-hint">DRAG TO LOOK AROUND <span>·</span> SCROLL TO ZOOM</div>
+          <div class="viewer-title">
+            <h2 id="roomTitle">Living room</h2>
+            <p id="roomDescription">A quiet place to begin.</p>
+          </div>
+          <div class="camera-controls" aria-label="Camera view">
+            <button class="camera-button active" data-camera="inside">Explore</button>
+            <button class="camera-button" data-camera="overview">Overview</button>
+          </div>
+          <div class="room-switcher" id="roomSwitcher" aria-label="Switch rooms"></div>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
