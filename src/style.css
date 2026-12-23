@@ -1,91 +1,473 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
 
+/* ==============================
+   GLOBAL
+============================== */
+
 :root {
-  font-family: "DM Sans", sans-serif;
-  color: #554b43;
+  font-family: 'DM Sans', sans-serif;
+  color: #514940;
   background: #eee9e1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #554b43;
-  --muted: #8d8175;
+
+  --ink: #514940;
+  --muted: #92877b;
   --paper: #eee9e1;
-  --line: #d8cfc3;
-  --accent: #a98f78;
+  --line: #cfc5b8;
+  --accent: #9d8873;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; background: var(--paper); }
-button, a { font: inherit; }
-a { color: inherit; text-decoration: none; }
-.app-shell { width: min(1440px, 100% - 72px); margin: auto; }
-.topbar { height: 86px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-.wordmark { font-family: "Playfair Display", serif; font-size: 23px; letter-spacing: -.7px; }
-.wordmark span { color: #b28f73; }
-.topbar nav { display: flex; gap: 34px; font-size: 10px; letter-spacing: 1.5px; color: var(--muted); }
-.topbar nav a:hover { color: var(--ink); }
-.menu-button { display: none; border: 0; background: transparent; color: var(--ink); font-size: 20px; }
-.intro { display: flex; justify-content: space-between; align-items: end; gap: 30px; padding: 58px 0 38px; }
-.eyebrow { margin: 0 0 12px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.8px; }
-.intro h1 { margin: 0; font: 500 clamp(42px, 5.4vw, 72px)/.98 "Playfair Display", serif; letter-spacing: -2.8px; }
-.intro h1 em { color: #a58d77; }
-.intro-copy { max-width: 285px; margin: 0 4% 5px 0; color: #81766c; font-size: 13px; line-height: 1.8; }
-.experience { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(270px, .8fr); gap: 18px; align-items: stretch; }
-.viewer-wrap { min-width: 0; }
-.viewer { height: min(64vw, 610px); min-height: 430px; position: relative; overflow: hidden; border-radius: 5px; background: radial-gradient(ellipse at 50% 45%, #e4dace, #cfc3b5); }
-.viewer canvas { display: block; width: 100%; height: 100%; }
-.viewer-loading { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 25px; text-align: center; color: #6b5d50; background: rgba(231, 222, 211, .88); font-size: 12px; }
-.viewer-loading.hidden { display: none; }
-.loader { width: 24px; height: 24px; border: 2px solid #c8b8a7; border-top-color: #796756; border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.viewer-hint { position: absolute; z-index: 2; top: 20px; left: 22px; color: #62574d; font-size: 9px; letter-spacing: 1.4px; pointer-events: none; }
-.viewer-hint span { padding: 0 6px; }
-.viewer-title { position: absolute; z-index: 2; bottom: 24px; left: 25px; pointer-events: none; text-shadow: 0 1px 12px rgba(245,240,232,.8); }
-.viewer-title .eyebrow { margin-bottom: 5px; }
-.viewer-title h2 { margin: 0; font: 500 32px "Playfair Display", serif; }
-.viewer-title p { margin: 5px 0 0; color: #75695e; font-size: 12px; }
-.camera-controls { position: absolute; z-index: 2; right: 18px; bottom: 20px; display: flex; gap: 4px; padding: 4px; border: 1px solid rgba(104,91,77,.2); border-radius: 30px; background: rgba(245,241,235,.76); backdrop-filter: blur(10px); }
-.camera-button { padding: 8px 13px; border: 0; border-radius: 20px; background: transparent; color: #75695e; font-size: 10px; cursor: pointer; }
-.camera-button.active { background: #776858; color: #fffaf3; }
-.floor-panel { display: flex; flex-direction: column; padding: 24px 21px; border: 1px solid var(--line); border-radius: 5px; background: rgba(248,245,240,.55); }
-.panel-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; }
-.panel-heading .eyebrow { margin-bottom: 7px; }
-.panel-heading h2 { margin: 0; font: 500 25px "Playfair Display", serif; }
-.plan-count { padding-bottom: 4px; color: var(--muted); font-size: 8px; letter-spacing: 1px; white-space: nowrap; }
-.panel-note { margin: 9px 0 24px; color: var(--muted); font-size: 11px; }
-.floor-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(125px, 1fr)); gap: 7px; min-height: 275px; }
-.plan-room { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 13px; border: 1px solid #d8cec1; border-radius: 3px; background: #e7dfd5; color: #75695e; text-align: left; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
-.plan-room:hover { transform: translateY(-2px); border-color: #aa947e; }
-.plan-room.active { border-color: #927a64; background: #cfc0ae; color: #51463c; }
-.room-symbol { font: 25px "Playfair Display", serif; opacity: .8; }
-.plan-room > span:nth-child(2) { font: 500 13px "Playfair Display", serif; }
-.plan-room small { position: absolute; top: 12px; right: 12px; font-size: 8px; opacity: .7; }
-.plan-legend { display: flex; align-items: center; gap: 8px; margin-top: 19px; color: var(--muted); font-size: 8px; letter-spacing: 1.2px; }
-.legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #927a64; }
-.panel-footnote { margin-top: auto; padding-top: 28px; color: #a1968b; font: italic 12px "Playfair Display", serif; }
-.footer { display: flex; justify-content: space-between; padding: 28px 0 34px; color: #9b9085; font-size: 8px; letter-spacing: 1.4px; }
-@media (max-width: 850px) {
-  .app-shell { width: min(100% - 36px, 700px); }
-  .intro { padding-top: 42px; }
-  .experience { grid-template-columns: 1fr; }
-  .viewer { height: 65vw; min-height: 390px; }
-  .floor-plan { grid-template-rows: repeat(2, 120px); min-height: auto; }
-  .panel-footnote { padding-top: 18px; }
+
+* {
+  box-sizing: border-box;
 }
-@media (max-width: 560px) {
-  .app-shell { width: calc(100% - 28px); }
-  .topbar { height: 68px; }
-  .wordmark { font-size: 20px; }
-  .menu-button { display: block; }
-  .topbar nav { display: none; position: absolute; z-index: 5; top: 60px; right: 14px; flex-direction: column; gap: 18px; padding: 20px; border: 1px solid var(--line); background: var(--paper); }
-  .topbar nav.open { display: flex; }
-  .intro { display: block; padding: 38px 0 25px; }
-  .intro h1 { font-size: 51px; }
-  .intro-copy { margin: 18px 0 0; }
-  .viewer { min-height: 440px; height: 115vw; }
-  .viewer-title { bottom: 76px; left: 17px; }
-  .viewer-title h2 { font-size: 28px; }
-  .camera-controls { left: 14px; right: auto; bottom: 14px; }
-  .viewer-hint { top: 15px; left: 15px; font-size: 8px; }
-  .floor-panel { padding: 19px 15px; }
-  .footer { gap: 12px; font-size: 7px; }
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==============================
+   LANDING / FLOOR PLAN
+============================== */
+
+.landing-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 4.2vw 20px;
+}
+
+.landing-topline,
+.landing-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #968b80;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+
+.landing-topline {
+  height: 30px;
+}
+
+.plan-wrap {
+  width: min(100%, 1060px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(210px, 0.7fr) minmax(420px, 1.3fr);
+  align-items: center;
+  gap: clamp(35px, 8vw, 120px);
+  padding: 55px 0;
+}
+
+.plan-heading .eyebrow {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.plan-heading h1 {
+  font: 500 clamp(39px, 5vw, 65px) / 1.03 'Playfair Display', serif;
+  letter-spacing: -2px;
+  margin: 18px 0;
+}
+
+.plan-heading h1 em {
+  color: #a48f7b;
+}
+
+.plan-instruction {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 22px;
+}
+
+/* Floor plan container */
+
+.floor-plan-shell {
+  position: relative;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.floor-plan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  grid-template-rows: repeat(2, minmax(150px, 1fr));
+  gap: 7px;
+  aspect-ratio: 1.08;
+  max-width: 570px;
+  margin: auto;
+  background: #d4cabc;
+  padding: 7px;
+}
+
+.plan-room {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 17px;
+  border: 1px solid #c9bdaf;
+  background: #e9e2d8;
+  color: #6b6055;
+  text-align: left;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.plan-room:hover {
+  background: #d9cabb;
+  border-color: #a18c76;
+  transform: scale(0.99);
+}
+
+.plan-room.active {
+  background: #d9cabb;
+}
+
+.room-symbol {
+  font: 26px 'Playfair Display', serif;
+  opacity: 0.75;
+}
+
+.plan-room > span:nth-child(2) {
+  font: 500 17px 'Playfair Display', serif;
+}
+
+.plan-room small {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  color: #9c9084;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.plan-compass {
+  position: absolute;
+  right: -30px;
+  top: 16px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #a09487;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.plan-compass span {
+  font-size: 14px;
+}
+
+.landing-footer {
+  font-size: 8px;
+}
+
+/* ==============================
+   3D ROOM VIEWER
+============================== */
+
+.room-screen {
+  position: fixed;
+  inset: 0;
+  background: #d9d0c4;
+}
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #d9d0c4;
+}
+
+.viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Loading screen */
+
+.viewer-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 25px;
+  text-align: center;
+  color: #6b5d50;
+  background: rgba(231, 222, 211, 0.9);
+  font-size: 12px;
+}
+
+.loader {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #c8b8a7;
+  border-top-color: #796756;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Top navigation */
+
+.room-topbar {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25px 30px;
+  pointer-events: none;
+}
+
+.text-control {
+  pointer-events: auto;
+  border: 1px solid rgba(93, 79, 65, 0.28);
+  background: rgba(245, 241, 235, 0.72);
+  backdrop-filter: blur(9px);
+  padding: 10px 14px;
+  color: #64594f;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.room-index {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #62574d;
+}
+
+/* Viewer instructions */
+
+.viewer-hint {
+  position: absolute;
+  z-index: 2;
+  top: 83px;
+  left: 30px;
+  color: #62574d;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  pointer-events: none;
+}
+
+.viewer-hint span {
+  padding: 0 6px;
+}
+
+/* Room title */
+
+.viewer-title {
+  position: absolute;
+  z-index: 2;
+  bottom: 30px;
+  left: 30px;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(245, 240, 232, 0.8);
+}
+
+.viewer-title h2 {
+  margin: 0;
+  font: 500 30px 'Playfair Display', serif;
+}
+
+.viewer-title p {
+  margin: 5px 0 0;
+  color: #75695e;
+  font-size: 11px;
+}
+
+/* Camera controls */
+
+.camera-controls {
+  position: absolute;
+  z-index: 3;
+  right: 25px;
+  bottom: 25px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(104, 91, 77, 0.2);
+  border-radius: 30px;
+  background: rgba(245, 241, 235, 0.76);
+  backdrop-filter: blur(10px);
+}
+
+.camera-button {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: #75695e;
+  font-size: 10px;
+}
+
+.camera-button.active {
+  background: #776858;
+  color: #fffaf3;
+}
+
+/* Room navigation */
+
+.room-switcher {
+  position: absolute;
+  z-index: 3;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(104, 91, 77, 0.2);
+  border-radius: 30px;
+  background: rgba(245, 241, 235, 0.7);
+  backdrop-filter: blur(10px);
+}
+
+.room-switcher button {
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 20px;
+  color: #75695e;
+  font-size: 9px;
+}
+
+.room-switcher button.active {
+  background: #776858;
+  color: #fffaf3;
+}
+
+/* ==============================
+   MOBILE RESPONSIVENESS
+============================== */
+
+@media (max-width: 760px) {
+  .landing-screen {
+    padding: 18px 18px 16px;
+  }
+
+  .plan-wrap {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    width: min(100%, 520px);
+    padding: 35px 0;
+  }
+
+  .plan-heading h1 {
+    font-size: 42px;
+    margin: 12px 0;
+  }
+
+  .plan-instruction {
+    margin-top: 10px;
+  }
+
+  .floor-plan-shell {
+    padding: 12px;
+  }
+
+  .floor-plan {
+    grid-template-rows: repeat(2, minmax(115px, 1fr));
+    aspect-ratio: 1.05;
+  }
+
+  .plan-room {
+    padding: 12px;
+  }
+
+  .plan-room > span:nth-child(2) {
+    font-size: 14px;
+  }
+
+  .plan-compass {
+    right: -10px;
+    top: -20px;
+  }
+
+  .landing-footer {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .room-topbar {
+    padding: 15px;
+  }
+
+  .room-switcher {
+    top: 70px;
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .viewer-hint {
+    top: 120px;
+    left: 16px;
+    font-size: 8px;
+  }
+
+  .viewer-title {
+    left: 16px;
+    bottom: 75px;
+  }
+
+  .viewer-title h2 {
+    font-size: 26px;
+  }
+
+  .camera-controls {
+    left: 14px;
+    right: auto;
+    bottom: 14px;
+  }
+
+  .room-index {
+    display: none;
+  }
 }
