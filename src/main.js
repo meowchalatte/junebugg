@@ -135,7 +135,13 @@ function returnToPlan() {
 }
 
 function symbolFor(kind) {
-  return ({ sofa: "⌂", bed: "◒", book: "▤", spark: "✳" })[kind] || "◇";
+  return ({
+    sofa: "⌂",
+    bed: "◒",
+    book: "▤",
+    cup: "☕",
+    spark: "✳"
+  })[kind] || "◇";
 }
 
 function setActiveRoom(index) {
